@@ -58,7 +58,7 @@ def register():
         db.session.add(new_user)
         db.session.commit()
         if role == 'staff':
-            profile=Staff(user_id=new_user.user_id,name=user_name,contact='',Status='Pending')
+            profile=Staff(user_id=new_user.id,name=user_name,contact='',Status='Pending')
             db.session.add(profile)
             db.session.commit()
 
@@ -86,7 +86,7 @@ def staff_dashboard():
     if current_user.role != 'staff':
         flash('Access denied','danger')
         return redirect(url_for('login'))
-    profile=Staff.query.filter_by(user_id=current_user.user_id).first()
+    profile=Staff.query.filter_by(user_id=current_user.id).first()
     if profile and profile.Status != 'Approved':
         return render_template('staff_pending.html')
     return render_template('staff_dashboard.html')
@@ -94,7 +94,7 @@ def staff_dashboard():
 @app.route('/user/dashboard')
 @login_required 
 def user_dashboard():
-    if current_user.role != 'trekker':
+    if current_user.role != 'member':
         flash('Access denied','danger')
         return redirect(url_for('login'))
     return render_template('user_dashboard.html')
@@ -115,12 +115,3 @@ if __name__=='__main__':
             db.session.commit()
             print('Admin created')
     app.run(debug=True)
-
-
-    
-                          
-
-
-
-
-    
