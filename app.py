@@ -5,6 +5,7 @@ from model import User,Trek,Booking,Staff
 from werkzeug.security import generate_password_hash,check_password_hash
 from flask import render_template, request, redirect,url_for,flash
 from flask_login import login_user, logout_user , login_required, current_user 
+from datetime import date 
 app=Flask(__name__)
 app.config['SECRET_KEY']='abc123'
 app.config['SQLALCHEMY_DATABASE_URI']='sqlite:///trekking_db.db'
@@ -72,13 +73,108 @@ def logout():
     logout_user()
     return redirect(url_for('login'))
 
-@app.route('/admin/dashboard/')
+@app.route('/admin/dashboard')
 @login_required
 def admin_dashboard():
     if current_user.role != 'admin':
         flash('Access denied','danger')
         return redirect(url_for('login'))
-    return render_template('admin_dashboard.html')
+    all_users=User.query.filter_by(role='member').all()
+    trek_count=Trek.query.count()
+    all_staff=Staff.query.all()
+    all_bookings=Booking.query.all()
+    return render_template('admin_dashboard.html',
+        all_users=all_users,
+        trek_count=trek_count,
+        all_staff=all_staff,
+        all_bookings=all_bookings)
+
+@app.route('/admin/trek/add',methods=['GET','POST'])
+@login_required
+def add_trek():
+    if current_user.role !='admin':
+        return redirect(url_for('login'))
+    if request.method=='POST':
+        start_date_str=request.form.get('start_date')
+        start_date=date.fromisoformat(start_date_str) if start_date_str else None
+        end_date_str=request.form.get('end_date')
+        end_date=date.fromisoformat(end_date_str) if end_date_str else None
+        new_trek=Trek(
+            Trek_name=request.form.get('name'),
+            location=request.form.get('location'),
+            difficulty=request.form.get('difficulty'),
+            duration=int(request.form.get('duration')),
+            remaining_slots=int(request.form.get('slots')),
+            Start_date=start_date,
+            End_date=end_date,
+            status='Pending'
+        )
+        db.session.add(new_trek)
+        db.session.commit()
+        flash('Trek has been added','success')
+        return redirect(url_for('admin_dashboard'))
+    return render_template('trek_form.html',trek=None)
+
+@app.route('/admin/trek/edit/<int:trek_id>',methods=['GET','POST'])
+@login_required
+def edit_trek(trek_id):
+    if current_user.role!='admin':
+        return redirect(url_for('login'))
+    trek=Trek.query.get_or_404(trek_id)
+    if request.method=='POST':
+        start_date_str=request.form.get('start_date')
+        start_date=date.fromisoformat(start_date_str) if start_date_str else None
+        end_date_str=request.form.get('end_date')
+        end_date=date.fromisoformat(end_date_str) if end_date_str else None
+
+        trek.Trek_name=request.form.get('name')
+        trek.location=request.form.get('location')
+        trek.difficulty=request.form.get('difficulty')
+        trek.duration=int(request.form.get('duration'))
+        trek.remaining_slots=int(request.form.get('slots'))
+        trek.Start_date=start_date
+        trek.End_date=end_date
+        trek.status=request.form.get('status')
+        db.session.commit()
+        flash('Trek has been updated','success')
+        return redirect(url_for('admin_dashboard'))
+    return render_template('trek_form.html',trek=trek)
+
+@app.route('/admin/trek/delete/<int:trek_id>')
+@login_required
+def delete_trek(trek_id):
+    if current_user.role!='admin':
+        return redirect(url_for('login'))
+    trek=Trek.query.get_or_404(trek_id)
+    db.session.delete(trek)
+    db.session.commit()
+    flash('Trek has been deleted','success')
+    return redirect(url_for('admin_dashboard'))
+    
+@app.route('/admin/treks')
+@login_required
+def admin_treks():
+    if current_user.role!='admin':
+        return redirect(url_for('login'))
+    treks=Trek.query.all()
+    return render_template('admin_treks.html',treks=treks,q='')
+@app.route('/admin/users')
+@login_required
+def admin_users():
+    if current_user.role!='admin':
+        return redirect(url_for('login'))
+    users = User.query.filter_by(role='member').all()
+    return render_template('admin_users.html',users=users,q='')
+
+@app.route('/admin/staff')
+@login_required
+def admin_staff():
+    if current_user.role!='admin':
+        return redirect(url_for('login'))
+    staff_list = Staff.query.all()
+    return render_template('admin_staff.html',staff_list=staff_list,q='')
+
+
 
 @app.route('/staff/dashboard')
 @login_required

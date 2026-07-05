@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %} Manage treks {%endblock%}
+{% block content %}
+<h2> All treks</h2>
+<a href="{{ url_for('add_trek') }}" class="btn btn-dark mb-3">+ Add new trek</a>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Difficulty</th>
+            <th>Slots</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for trek in treks %}
+        <tr>
+            <td>{{ trek.Trek_id}}</td>
+            <td>{{trek.Trek_name}}</td>
+            <td>{{trek.location}}</td>
+            <td>{{trek.difficulty}}</td>
+            <td>{{trek.remaining_slots}}</td>
+            <td>{{trek.status}}</td>
+            <td>
+                <a href="{{ url_for('edit_trek',trek_id=trek.Trek_id)}}" class="btn btn-sm btn-secondary">Edit</a>
+                <a href="{{ url_for('delete_trek',trek_id=trek.Trek_id)}}" class="btn btn-sm btn-secondary">delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+        {% if not treks %}
+        <tr>
+            <td colspan="7" class="text-center">No treks</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+<a href="{{ url_for('admin_dashboard')}}" class="btn btn-outline-secondary mt-2">Back to dashboard</a>
+{%endblock%}

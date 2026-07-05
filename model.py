@@ -18,7 +18,7 @@ class User(db.Model,UserMixin):
 class Trek(db.Model):
     Trek_id=db.Column(db.Integer,primary_key=True)
     Trek_name=db.Column(db.String(60),nullable=False)
-    Leader_id=db.Column(db.Integer,db.ForeignKey('user.id'),nullable=False)
+    Leader_id=db.Column(db.Integer,db.ForeignKey('user.id'),nullable=True)
     location=db.Column(db.String(60),nullable=False)
     duration=db.Column(db.Integer,nullable=True)
     Start_date=db.Column(db.Date,nullable=True)
@@ -40,6 +40,6 @@ class Staff(db.Model):
     Staff_id=db.Column(db.Integer,primary_key=True)
     user_id=db.Column(db.Integer,db.ForeignKey('user.id'),nullable=False)
     name=db.Column(db.String(30),nullable=False)
-    contact=db.Column(db.String(12),nullable=False)
+    contact=db.Column(db.String(12),nullable=True)
     Status=db.Column(db.String(20),default='Pending')
     
