@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %} Assign Guide {% endblock %}
+{% block content %}
+<h2>Assign guide to {{trek.Trek_name}}</h2>
+<p>Currently assigned:
+    {% if trek.Leader_id %}
+        Guide ID : {{ trek.Leader_id }}
+    {% else %}
+        No guide assigned yet
+    {% endif %}
+</p>
+<form method="POST" style="max-width:400px;">
+    <label class="form-label">Select Guide</label>
+    <select name ="staff_user_id" class="form-select mb-3">
+        <option value=""> Remove  </option>
+        {% for s in approved_staff %}
+        <option value="{{ s.user_id}}"
+            {% if trek.Leader_id==s.user_id %}selected{% endif %}>
+            {{ s.name }}
+        </option>
+        {% endfor %}
+    </select>
+    {% if not approved_staff %}
+    <p>No guides available.</p>
+    {% endif %}
+    <button class="btn btn-dark" type="submit">Save choice</button>
+    <a href="{{ url_for('admin_treks')}}" class="btn btn-outline-secondary ms-2">Cancel</a>
+</form>
+{% endblock %}

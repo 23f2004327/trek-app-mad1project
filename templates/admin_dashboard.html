@@ -47,6 +47,7 @@
             <th>Name</th>
             <th>Contact</th>
             <th>Status</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -56,11 +57,16 @@
             <td>{{ s.name }}</td>
             <td>{{ s.contact }}</td>
             <td>{{ s.Status }}</td>
+            <td>
+                {% if s.Status == 'Pending' %}
+                    <a href="{{ url_for('approve_staff',staff_id=s.Staff_id)}}"class="btn btn-sm btn-success">Approve</a>
+                {% endif %}
+            </td>
         </tr>
         {% endfor %}
         {% if not all_staff %}
         <tr>
-            <td colspan="4" class="text-center">No staff registered</td>
+            <td colspan="5" class="text-center">No staff registered</td>
         </tr>
         {% endif %}      
     </tbody>

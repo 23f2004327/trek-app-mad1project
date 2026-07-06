@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Manage staff{% endblock %} 
+{% block content %}
+<h2 class="mb-3">Trek Staff</h2>
+<table class="table table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in staff_list %}
+        <tr>
+            <td>{{ s.Staff_id }}</td>
+            <td> {{ s.name }}</td>
+            <td> {{ s.contact }}</td>
+            <td>
+                {% if s.Status=='Approved' %}
+                    <span class="badge bg-success">Approved</span>
+                {% elif s.Status == 'Pending' %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if s.Status=='Pending' %}
+                <a href="{{ url_for('approve_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-success">Approve</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        {% if not staff_list %}
+        <tr>
+            <td colspan="5" class="text-center"> No staff registered yet</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+<a href="{{url_for('admin_dashboard')}}" class="btn btn-outline-secondary mt-2">Back to dashboard</a>
+{% endblock %}

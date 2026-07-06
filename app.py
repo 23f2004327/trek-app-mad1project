@@ -150,7 +150,38 @@ def delete_trek(trek_id):
     db.session.commit()
     flash('Trek has been deleted','success')
     return redirect(url_for('admin_dashboard'))
-    
+
+
+@app.route('/admin/staff/approve/<int:staff_id>')
+@login_required
+def approve_staff(staff_id):
+    if current_user.role != 'admin':
+        return redirect(url_for('login'))
+    profile=Staff.query.get_or_404(staff_id)
+    profile.Status='Approved'
+    user=User.query.get(profile.user_id)
+    if user:
+        user.account_status='Active'
+    db.session.commit()
+    flash('Staff has been approved','success')
+    return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/admin/trek/assign/<int:trek_id>',methods=['GET','POST'])
+@login_required
+def assign_staff(trek_id):
+    if current_user.role != 'admin':
+        return redirect(url_for('login'))
+    trek=Trek.query.get_or_404(trek_id)
+    if request.method=='POST':
+        staff_user_id=request.form.get('staff_user_id')
+        trek.Leader_id=int(staff_user_id) if staff_user_id else None
+        db.session.commit()
+        flash('Guide has been assigned','success')
+        return redirect(url_for('admin_treks'))
+    approved_staff=Staff.query.filter_by(Status='Approved').all()
+    return render_template('assign_staff.html',trek=trek,approved_staff=approved_staff)
+
 @app.route('/admin/treks')
 @login_required
 def admin_treks():
@@ -158,13 +189,7 @@ def admin_treks():
         return redirect(url_for('login'))
     treks=Trek.query.all()
     return render_template('admin_treks.html',treks=treks,q='')
-@app.route('/admin/users')
-@login_required
-def admin_users():
-    if current_user.role!='admin':
-        return redirect(url_for('login'))
-    users = User.query.filter_by(role='member').all()
-    return render_template('admin_users.html',users=users,q='')
+
 
 @app.route('/admin/staff')
 @login_required
@@ -173,8 +198,6 @@ def admin_staff():
         return redirect(url_for('login'))
     staff_list = Staff.query.all()
     return render_template('admin_staff.html',staff_list=staff_list,q='')
-
-
 
 @app.route('/staff/dashboard')
 @login_required
