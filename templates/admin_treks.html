@@ -3,8 +3,16 @@
 {% block content %}
 <h2> All treks</h2>
 <a href="{{ url_for('add_trek') }}" class="btn btn-dark mb-3">+ Add new trek</a>
+<form method="GET" class="mb-3">
+    <div class="d-flex gap-2" style="max-width:400px;">
+        <input type="text" name="q" class="form-control" placeholder="Search :" value="{{q}}">
+        <button class="btn btn-dark" type="submit">Search</button>
+        <a href="{{url_for('admin_treks')}}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
 <table class="table table-striped">
-    <thead>
+    <thead class="table-dark">
         <tr>
             <th>ID</th>
             <th>Name</th>
@@ -33,7 +41,8 @@
         {% endfor %}
         {% if not treks %}
         <tr>
-            <td colspan="7" class="text-center">No treks</td>
+            <td colspan="7" class="text-center">
+                {% if q %} No treks found for "{{q}}"{% else %}No treks{% endif %}</td>
         </tr>
         {% endif %}
     </tbody>

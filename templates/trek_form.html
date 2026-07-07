@@ -20,12 +20,14 @@
     <label class="form-label">Start date</label>
     <input type="date" name="start_date" class="form-control mb-3" value="{{trek.Start_date if trek else '' }}">
     <label class="form-label">End date</label>
-    <input type="date" name ="end_date" class="form-control mb-3" value="{{ trek.Emd_date if trek else ''}}">
+    <input type="date" name ="end_date" class="form-control mb-3" value="{{ trek.End_date if trek else ''}}">
     {% if trek %}
     <label class="form-label">Status</label>
     <select name="status" class="form-select mb-3">
+        <option value="Pending"{% if trek.status=='Pending' %}selected{% endif %}>Pending</option>
         <option value="Open" {% if trek.status=='Open' %}selected{%endif%}>Open</option>
         <option value="Closed" {% if trek.status=='Closed' %}selected{%endif%}>Closed</option>
+        <option value="Completed" {% i trek.status=='Completed' %}selected{% endif %}>Completed</option>
     </select>
     {%endif%}
     <button class="btn btn-dark" type="submit">

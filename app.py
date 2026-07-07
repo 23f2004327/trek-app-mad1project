@@ -24,8 +24,6 @@ def login():
         email=request.form.get('email')
         password=request.form.get('password')
         user=User.query.filter_by(email=email).first()
-
-        
         if user and check_password_hash(user.password,password):
             login_user(user)
             if user.role=='admin':
@@ -36,6 +34,10 @@ def login():
                 return redirect(url_for('user_dashboard'))
         else:
             flash('Invalid email or password','danger')
+        if user.account_status=='Blacklisted':
+            flash('Your account has been suspended','danger')
+            return redirect(url_for('login'))
+        login_user(user)
     return render_template('login.html')
 
 @app.route('/register', methods=['GET','POST'])
@@ -187,8 +189,15 @@ def assign_staff(trek_id):
 def admin_treks():
     if current_user.role!='admin':
         return redirect(url_for('login'))
-    treks=Trek.query.all()
-    return render_template('admin_treks.html',treks=treks,q='')
+    q=request.args.get('q','')
+    if q:
+        if q.isdigit():
+            treks=Trek.query.filter(Trek.Trek_id == int((q))).all()
+        else:
+            treks=Trek.query.filter(Trek.Trek_id.ilike(f'%{q}%')).all()
+    else:
+        treks=Trek.query.all()
+    return render_template('admin_treks.html',treks=treks,q=q)
 
 
 @app.route('/admin/staff')
@@ -196,8 +205,29 @@ def admin_treks():
 def admin_staff():
     if current_user.role!='admin':
         return redirect(url_for('login'))
-    staff_list = Staff.query.all()
-    return render_template('admin_staff.html',staff_list=staff_list,q='')
+    q=request.args.get('q','')
+    if q:
+        if q.isdigit():
+            staff_list=Staff.query.filter(Staff.Staff_id==int(q)).all()
+        else:
+            staff_list=Staff.query.filter(Staff.name.ilike(f'%{q}%')).all()
+    else:
+        staff_list = Staff.query.all()
+    return render_template('admin_staff.html',staff_list=staff_list,q=q)
+
+@app.route('/admin/staff/blacklist/<int:staff_id>')
+@login_required
+def blacklist_staff(staff_id):
+    if current_user.role != 'admin':
+        return redirect(url_for('login'))
+    profile=Staff.query.get_or_404(staff_id)
+    profile.Status='Blacklisted'
+    user=User.query.get(profile.user_id)
+    if user:
+        user.account_status='Blacklisted'
+    db.session.commit()
+    flash('Staff has been blacklisted','warning')
+    return redirect(url_for('admin_staff'))
 
 @app.route('/staff/dashboard')
 @login_required
@@ -210,6 +240,32 @@ def staff_dashboard():
         return render_template('staff_pending.html')
     return render_template('staff_dashboard.html')
 
+@app.route('/admin/users')
+@login_required
+def admin_users():
+    if current_user.role != 'admin':
+        return redirect(url_for('login'))
+    q=request.args.get('q','')
+    if q:
+        if q.isdigit():
+            users=User.query.filter(User.role=='member',User.id==int(q)).all()
+        else:
+            users=User.query.filter(User.role=='member',User.user_name.ilike(f'%{q}%')).all()
+    else:
+        users=User.query.filter_by(role='member').all()
+    return render_template('admin_users.html',users=users,q=q)
+
+@app.route('/admin/user/blacklist/<int:user_id>')
+@login_required
+def blacklist_user(user_id):
+    if current_user.role != 'admin':
+        return redirect(url_for('login'))
+    user=User.query.get_or_404(user_id)
+    user.account_status='Blacklisted'
+    db.session.commit()
+    flash('User has been blacklisted','warning')
+    return redirect(url_for('admin_users'))
+
 @app.route('/user/dashboard')
 @login_required 
 def user_dashboard():
@@ -217,6 +273,14 @@ def user_dashboard():
         flash('Access denied','danger')
         return redirect(url_for('login'))
     return render_template('user_dashboard.html')
+
+@app.route('/admin/bookings')
+@login_required
+def admin_bookings():
+    if current_user.role != 'admin':
+        return redirect(url_for('login'))
+    bookings=Booking.query.all()
+    return render_template('admin_bookings.html',bookings=bookings)
     
 if __name__=='__main__':
     with app.app_context():

@@ -2,6 +2,15 @@
 {% block title %}Manage staff{% endblock %} 
 {% block content %}
 <h2 class="mb-3">Trek Staff</h2>
+
+<form method="GET" class="mb-3">
+    <div class="d-flex gap-2" style="max-width:400px;">
+        <input type="text" name="q" class="form-control" placeholder="Search by name or ID" value="{{q}}">
+        <button class="btn btn-dark" type="submit">Search</button>
+        <a href="{{url_for('admin_staff')}}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
 <table class="table table-striped">
     <thead class="table-dark">
         <tr>
@@ -23,18 +32,23 @@
                     <span class="badge bg-success">Approved</span>
                 {% elif s.Status == 'Pending' %}
                     <span class="badge bg-warning text-dark">Pending</span>
+                {% else %}
+                    <span class="badge bg-danger">Blacklisted</span>
                 {% endif %}
             </td>
             <td>
                 {% if s.Status=='Pending' %}
-                <a href="{{ url_for('approve_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-success">Approve</a>
+                    <a href="{{ url_for('approve_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-success">Approve</a>
+                    <a hred="{{url_for('blacklist_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-danger">Reject</a>
+                {% elif s.Status=='Approved' %}
+                    <a hred="{{url_for('blacklist_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-danger">Blacklist</a>
                 {% endif %}
             </td>
         </tr>
         {% endfor %}
         {% if not staff_list %}
         <tr>
-            <td colspan="5" class="text-center"> No staff registered yet</td>
+            <td colspan="5" class="text-center"> {% if q %}No staff found for "{{q}}"{% else %}No staff registered yet{% endif %}</td>
         </tr>
         {% endif %}
     </tbody>
