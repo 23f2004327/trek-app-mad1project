@@ -319,7 +319,18 @@ def user_dashboard():
     if current_user.role != 'member':
         flash('Access denied','danger')
         return redirect(url_for('login'))
-    return render_template('user_dashboard.html')
+    q=request.args.get('q','')
+    difficulty=request.args.get('difficulty','')
+    location=request.args.get('location','')
+    query=Trek.query
+    if q:
+        query=query.filter(Trek.Trek_name.lower().like(f'%{q.lower()}%'))
+    if difficulty:
+        query=query.filter_by(difficulty=difficulty)
+    if location:
+        query=query.filter(Trek.location.lower().like(f'%{location.lower()}%'))
+    treks=query.all()
+    return render_template('user_dashboard.html',treks=treks,q=q,difficulty=difficulty,location=location)
 
 @app.route('/admin/bookings')
 @login_required

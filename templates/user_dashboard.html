@@ -1,5 +1,55 @@
 {% extends "base.html" %}
+{% block content %}Find treks{%endblock%} 
 {% block content %}
-<h2>User Dashboard</h2>
-<a href="{{ url_for('logout')}}">Logout</a>"
-{% endblock %}
+<h2 class="mb-3">Available Treks</h2>
+<form method="GET" class="mb-4">
+    <div class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="q" class="form-control" placeholder="Search trek by name" value="{{q}}">
+        </div>
+        <div class="col-md-3">
+            <select name="difficulty" class="form-select">
+                <option value="">Difficulties</option>
+                <option value="Easy" {% if difficulty=='Easy'%}selected{%endif%}>Easy</option>
+                <option value="Medium" {% if difficulty=='Medium'%}selected{%endif%}>Medium</option>
+                <option value="Hard" {% if difficulty=='Hard'%}selected{%endif%}>Hard</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="location" class="form-control" placeholder="Filter by location" value="{{location}}">
+        </div>
+        <div class="col-md-1">
+            <button class="btn btn-dark w-100" type="submit">Go</button>
+        </div>
+        <div class="col-md-1">
+            <a href="{{url_for('user_dashboard')}}" class="btn btn-outline-secondary w-100">Clear</a>
+        </div>
+    </div>
+</form>
+{% if treks %}
+<div class="row">
+    {%for trek in treks%}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{trek.Trek_name}}</h5>
+                <p class="card-text">
+                    {{trek.location}}<br>
+                    {% if trek.difficulty=='Easy'%}<span class="badge bg-success">Easy</span>
+                    {% elif trek.difficulty=='Medium'%}<span class="badge bg-warning">Medium</span>
+                    {%else%}<span class="badge bg-danger">Hard</span>
+                    {%endif%}
+                    <br>{{trek.duration}}<br>
+                    <br>{{trek.remaining_slots}}
+                </p>
+                <a href="{{url_for('trek_detail',trek_id=trek.Trek_id)}}"class="btn btn-outline-dark btn-sm me-1">Details</a>
+                <a href="{{url_for('book_trek',trek_id=trek.Trek_id)}}"class="btn btn-dark btn-sm me-1">Book</a>
+            </div>
+        </div>
+    </div>
+    {%endfor%}
+</div>
+{%else%}
+<p class="text-muted">No treks found</p>
+{%endif%}
+{%endblock%}
