@@ -6,6 +6,8 @@ from werkzeug.security import generate_password_hash,check_password_hash
 from flask import render_template, request, redirect,url_for,flash
 from flask_login import login_user, logout_user , login_required, current_user 
 from datetime import date 
+from sqlalchemy import func
+
 app=Flask(__name__)
 app.config['SECRET_KEY']='abc123'
 app.config['SQLALCHEMY_DATABASE_URI']='sqlite:///trekking_db.db'
@@ -191,9 +193,9 @@ def admin_treks():
     q=request.args.get('q','')
     if q:
         if q.isdigit():
-            treks=Trek.query.filter(Trek.Trek_id == int((q))).all()
+            treks=Trek.query.filter(Trek.Trek_id == int(q)).all()
         else:
-            treks=Trek.query.filter(Trek.Trek_name.lower().like(f'%{q.lower()}%')).all()
+            treks=Trek.query.filter(func.lower(Trek.Trek_name).like(f'%{q.lower()}%')).all()
     else:
         treks=Trek.query.all()
     return render_template('admin_treks.html',treks=treks,q=q)
@@ -209,7 +211,7 @@ def admin_staff():
         if q.isdigit():
             staff_list=Staff.query.filter(Staff.Staff_id==int(q)).all()
         else:
-            staff_list=Staff.query.filter(Staff.name.ilike(f'%{q}%')).all()
+            staff_list=Staff.query.filter(func.lower(Staff.name).like(f'%{q.lower()}%')).all()
     else:
         staff_list = Staff.query.all()
     return render_template('admin_staff.html',staff_list=staff_list,q=q)
@@ -295,7 +297,7 @@ def admin_users():
         if q.isdigit():
             users=User.query.filter(User.role=='member',User.id==int(q)).all()
         else:
-            users=User.query.filter(User.role=='member',User.user_name.ilike(f'%{q}%')).all()
+            users=User.query.filter(User.role=='member',func.lower(User.user_name).like(f'%{q.lower()}%')).all()
     else:
         users=User.query.filter_by(role='member').all()
     return render_template('admin_users.html',users=users,q=q)
