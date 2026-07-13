@@ -1,18 +1,19 @@
 {%extends "base.html"%}
 {% block title%}My bookings{%endblock%}
 {%block content%}
-<h2 class="mb-3">My bookings</h2>
+<h2 class="b-5">My bookings</h2>
 {%if bookings%}
-<table class="table table-striped table-hover">
+<table class="table table-striped table-bordered">
     <thead class="table-dark">
         <tr>
-            <th>Booking Id</th>
-            <th>Trek</th>
-            <th>Location</th>
-            <tr>Booking date</tr>
-            <tr>Trek status</tr>
-            <tr>Booking status</tr>
-            <tr>Action</tr>
+            <th style="width:80px;">Booking Id</th>
+            <th style="width:100px;">Trek</th>
+            <th style="width:100px;">Location</th>
+            <th style="width:100px;">Trek status</th>
+            <th style="width:80px;">Booking date</th>
+            <th style="width:100px;">Booking status</th>
+            <th style="width:100px;">Payment status</th>
+            <th style="width:80px;">Action</th>
         </tr>
     </thead>
     <tbody>
@@ -21,17 +22,18 @@
             <td>{{b.booking_id}}</td>
             <td>{{b.leader.Trek_name}}</td>
             <td>{{b.leader.location}}</td>
-            <td>{{b.booking_date.strftime('%d %b %Y')}}</td>
             <td>{{b.leader.status}}</td>
+            <td>{{b.booking_date.strftime('%d %b %Y')}}</td>
             <td>
                 {%if b.Booking_status=='Booked'%}
                     <span class="badge bg-primary">Booked</span>
-                {%elif b.Booking_status=='Cancelled%}
+                {%elif b.Booking_status=='Cancelled'%}
                     <span class="badge bg-danger">Cancelled</span>
                 {%else%}
                     <span class="badge bg-dark">Completed</span>
                 {%endif%}
             </td>
+            <td>{{b.Payment_status}}</td>
             <td>
                 {% if b.Booking_status=='Booked' %}
                     <a href="{{url_for('cancel_booking',booking_id=b.booking_id)}}" class="btn btn-sm btn-outline-danger">Cancel</a>

@@ -39,9 +39,9 @@
             <td>
                 {% if s.Status=='Pending' %}
                     <a href="{{ url_for('approve_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-success">Approve</a>
-                    <a hred="{{url_for('blacklist_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-danger">Reject</a>
+                    <a href="{{url_for('blacklist_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-danger">Reject</a>
                 {% elif s.Status=='Approved' %}
-                    <a hred="{{url_for('blacklist_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-danger">Blacklist</a>
+                    <a href="{{url_for('blacklist_staff',staff_id=s.Staff_id)}}" class="btn btn-sm btn-danger">Blacklist</a>
                 {% endif %}
             </td>
         </tr>

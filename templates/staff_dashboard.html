@@ -8,13 +8,13 @@
     <div class="col-md-4 mb-3">
         <div class="card h-100">
             <div class="card-body">
-                <h5 class="card-title">{{ item.trek.Trek_name }}</h5>
+                <h5 class="card-title">Name: {{ item.trek.Trek_name }}</h5>
                 <p class="card-text">
-                    {{item.trek.location}}<br>
-                    {{item.trek.duration}}<br>
-                    {{item.trek.difficulty}}<br>
-                    {{item.trek.remaining_slots}} remaining slots<br>
-                    {{item.count}}<br>
+                    Location: {{item.trek.location}}<br>
+                    Duration(days): {{item.trek.duration}}<br>
+                    Difficulty :{{item.trek.difficulty}}<br>
+                    No. of slots remaining: {{item.trek.remaining_slots}}<br>
+                    Participants:{{item.count}}<br>
                     {% if item.trek.status=='Open'%}
                         <span class="badge bg-success">Open</span>
                     {% elif item.trek.status=='Closed'%}

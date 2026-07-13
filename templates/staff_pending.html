@@ -1,5 +1,12 @@
 {% extends "base.html" %}
-{% block content %}
-<h2>Pending staff</h2>
-<a href="{{ url_for('logout')}}">Logout</a>"
+{% block title %}Pending Staff Approval{%endblock%}
+{%block content%}
+<div class="text-center mt-5">
+    <h2>Yet to be approved</h2>
+    <p class="text-muted mt-3">
+        You are yet to be approved.
+        Wait for the Admin's approval.
+    </p>
+    <a href="{{url_for('logout')}}" class="btn btn-outline-dark mt-3">Back to login</a>
+</div>
 {% endblock %}

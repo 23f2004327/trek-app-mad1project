@@ -322,7 +322,7 @@ def user_dashboard():
     q=request.args.get('q','')
     difficulty=request.args.get('difficulty','')
     location=request.args.get('location','')
-    query=Trek.query
+    query=Trek.query.filter_by(status='Open')
     if q:
         query=query.filter(func.lower(Trek.Trek_name).like(f'%{q.lower()}%'))
     if difficulty:
@@ -348,6 +348,9 @@ def book_trek(trek_id):
     if trek.status != 'Open':
         flash('This trek is not open for booking','danger')
         return redirect(url_for('user_dashboard'))
+    if trek.remaining_slots<=0:
+        flash('This trek is fully booked','danger')
+        return redirect(url_for('user_dashboard'))
     already_booked=Booking.query.filter_by(User_id=current_user.id,Trek_id=trek_id,Booking_status='Booked').first()
     if already_booked:
         flash('You booked this trek before','warning')
@@ -365,7 +368,7 @@ def my_bookings():
     if current_user.role != 'member':
         return redirect(url_for('login'))
     bookings=Booking.query.filter_by(User_id=current_user.id).all()
-    return render_template('my_bookings.html',bookings=bookings)
+    return render_template('user_bookings.html',bookings=bookings)
 
 @app.route('/cancel/<int:booking_id>')
 @login_required
@@ -378,6 +381,7 @@ def cancel_booking(booking_id):
         flash('This booking cannot be cancelled','warning')
         return redirect(url_for('my_bookings'))
     booking.Booking_status='Cancelled'
+    booking.Payment_status='Refunded'
     trek=Trek.query.get(booking.Trek_id)
     if trek:
         trek.remaining_slots+=1
