@@ -1,0 +1,16 @@
+{%extends "base.html"%}
+{%block content%}My Profile{%endblock%}
+{%block content%}
+<h2 class="mb-4">My Profile</h2>
+<div style="max-width:400px;">
+    <form method="POST">
+        <label class="form-label">Name</label>
+        <input type="text" name="user_name" class="form-control mb-3" value="{{current_user.user_name}}" required>
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control mb-3" value="{{current_user.email}}" disabled>
+        <label class="form-label">Role</label>
+        <input type="text" class="form-control mb-3" value="{{current_user.role}}" disabled>
+        <button class="btn btn-dark" type="submit">Save changes</button>
+    </form>
+</div>
+{%endblock%}

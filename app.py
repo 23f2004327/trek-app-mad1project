@@ -324,13 +324,78 @@ def user_dashboard():
     location=request.args.get('location','')
     query=Trek.query
     if q:
-        query=query.filter(Trek.Trek_name.lower().like(f'%{q.lower()}%'))
+        query=query.filter(func.lower(Trek.Trek_name).like(f'%{q.lower()}%'))
     if difficulty:
         query=query.filter_by(difficulty=difficulty)
     if location:
-        query=query.filter(Trek.location.lower().like(f'%{location.lower()}%'))
+        query=query.filter(func.lower(Trek.location).like(f'%{location.lower()}%'))
     treks=query.all()
     return render_template('user_dashboard.html',treks=treks,q=q,difficulty=difficulty,location=location)
+
+@app.route('/trek/<int:trek_id>')
+@login_required
+def trek_detail(trek_id):
+    trek=Trek.query.get_or_404(trek_id)
+    guide=User.query.get(trek.Leader_id) if trek.Leader_id else None 
+    return render_template('trek_detail.html',trek=trek,guide=guide)
+
+@app.route('/book/<int:trek_id>')
+@login_required
+def book_trek(trek_id):
+    if current_user.role != 'member':
+        return redirect(url_for('login'))
+    trek=Trek.query.get_or_404(trek_id)
+    if trek.status != 'Open':
+        flash('This trek is not open for booking','danger')
+        return redirect(url_for('user_dashboard'))
+    already_booked=Booking.query.filter_by(User_id=current_user.id,Trek_id=trek_id,Booking_status='Booked').first()
+    if already_booked:
+        flash('You booked this trek before','warning')
+        return redirect(url_for('user_dashboard'))
+    new_booking=Booking(User_id=current_user.id,Trek_id=trek_id,Booking_status='Booked',Payment_status='Confirmed')
+    trek.remaining_slots-=1
+    db.session.add(new_booking)
+    db.session.commit()
+    flash('Trek booked successfully','success')
+    return redirect(url_for('my_bookings'))
+
+@app.route('/my_bookings')
+@login_required
+def my_bookings():
+    if current_user.role != 'member':
+        return redirect(url_for('login'))
+    bookings=Booking.query.filter_by(User_id=current_user.id).all()
+    return render_template('my_bookings.html',bookings=bookings)
+
+@app.route('/cancel/<int:booking_id>')
+@login_required
+def cancel_booking(booking_id):
+    booking=Booking.query.get_or_404(booking_id)
+    if booking.User_id != current_user.id:
+        flash('Not authorized','danger')
+        return redirect(url_for('my_bookings'))
+    if booking.Booking_status != 'Booked':
+        flash('This booking cannot be cancelled','warning')
+        return redirect(url_for('my_bookings'))
+    booking.Booking_status='Cancelled'
+    trek=Trek.query.get(booking.Trek_id)
+    if trek:
+        trek.remaining_slots+=1
+    db.session.commit()
+    flash('Booking cancelled','success')
+    return redirect(url_for('my_bookings'))
+
+@app.route('/profile',methods=['GET','POST'])
+@login_required
+def profile():
+    if current_user.role != 'member':
+        return redirect(url_for('login'))
+    if request.method=='POST':
+        current_user.user_name=request.form.get('user_name')
+        db.session.commit()
+        flash('Profile has been updated','success')
+        return redirect(url_for('profile'))
+    return render_template('profile.html')
 
 @app.route('/admin/bookings')
 @login_required
