@@ -20,11 +20,11 @@
     <tr><td>Guide</td><td>{{guide.user_name}}</td></tr>
     {%endif%}
 </table>
-{%if trek.status=='Open' and trek.remaining_slots>0%}
+{%if trek.status=='Open' and trek.remaining_slots>0 %}
     <a href="{{url_for('book_trek',trek_id=trek.Trek_id)}}" class="btn btn-dark">Confirm Booking</a>
 {%else%}
     <button class="btn btn-secondary" disabled>
-        {%if trek.remaining_slots==0%}
+        {%if trek.remaining_slots==0 %}
             Fully booked
         {%else%}
             Not Available

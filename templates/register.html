@@ -1,14 +1,24 @@
 {% extends "base.html" %}
-{% block content %}
-<h2>Register</h2>
-<form method ="POST">
-    <input type="text" name="user_name" class="form-control mb-2" placeholder="Name" required>
-    <input type="email" name="email" class="form-control mb-2" placeholder="Email" required>
-    <input type="password" name="password" class="form-control mb-2" placeholder="Password" required>
-    <select name="role" class="form-control mb-2">
-        <option value="member">Member</option>
-        <option value="staff">Trek Guide</option>
-    </select>
-    <button class="btn btn-primary" type="submit">Register</button>
-</form>
+{% block title %}Register{%endblock%}
+{%block content%}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <h2 class="mb-4">Register</h2>
+        <form method ="POST">
+            <input type="text" name="user_name" class="form-control mb-2" placeholder="Name" required>
+            <input type="email" name="email" class="form-control mb-2" placeholder="Email" required>
+            <input type="password" name="password" class="form-control mb-2" placeholder="Password" required>
+            <label class="form-label">Register as:</label>
+            <select name="role" class="form-select mb-3" required>
+                <option value="" selected>Select a role</option>
+                <option value="member">Member</option>
+                <option value="staff">Trek Guide</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Register</button>
+        </form>
+        <p class="text-center mt-3">Already registered?
+            <a href="{{url_for('login')}}">Login here</a>
+        </p>
+    </div>
+</div>
 {% endblock %}

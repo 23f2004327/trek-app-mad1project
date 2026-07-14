@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title%}{{'Edit' if trek else 'Add'}}Trek{%endblock%}
+{% block title%}{{'Edit' if trek else 'Add'}} Trek {%endblock%}
 {%block content%}
-<h2>{{'Edit' if trek else 'Add New'}}Trek</h2>
+<h2>{{'Edit' if trek else 'Add New'}} Trek </h2>
 <form method="POST" style="max-width: 500px;">
     <label class="form-label">Trek Name</label>
     <input type="text" name="name" class="form-control mb-3" value="{{trek.Trek_name if trek else ''}}"required>
     <label class="form-label">Location</label>
     <input type="text" name="location" class="form-control mb-3" value="{{trek.location if trek else ''}}" required>
     <label class="form-label">Difficulty</label>
-    <select name="difficulty" class="form-control mb-3">
+    <select name="difficulty" class="form-select mb-3">
         <option value="Easy" {% if trek and trek.difficulty=='Easy'%}selected{%endif%}>Easy</option>
         <option value="Medium" {% if trek and trek.difficulty=='Medium'%}selected{%endif%}>Medium</option>
         <option value="Hard" {% if trek and trek.difficulty=='Hard'%}selected{%endif%}>Hard</option>

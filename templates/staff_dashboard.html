@@ -1,33 +1,58 @@
 {% extends "base.html" %}
 {%block title%}Staff Dashboard{% endblock %} 
 {% block content %}
-<h2 class="mb-4">Treks assigned to you :</h2>
+<div class=" pb-2 mb-4">
+    <h2 class="mb-4">Treks assigned to you :</h2>
+    <p class="text-muted mb-0">Welcome back, {{current_user.user_name}}</p>
+</div>
 {% if trek_data %}
 <div class="row">
     {% for item in trek_data  %}
-    <div class="col-md-4 mb-3">
-        <div class="card h-100">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
             <div class="card-body">
-                <h5 class="card-title">Name: {{ item.trek.Trek_name }}</h5>
-                <p class="card-text">
-                    Location: {{item.trek.location}}<br>
-                    Duration(days): {{item.trek.duration}}<br>
-                    Difficulty :{{item.trek.difficulty}}<br>
-                    No. of slots remaining: {{item.trek.remaining_slots}}<br>
-                    Participants:{{item.count}}<br>
-                    {% if item.trek.status=='Open'%}
-                        <span class="badge bg-success">Open</span>
-                    {% elif item.trek.status=='Closed'%}
-                        <span class="badge bg-secondary">Closed</span>
-                    {% elif item.trek.status=='Completed'%}
-                        <span class="badge bg-primary">Completed</span>
-                    {% elif item.trek.status=='Ongoing'%} 
-                        <span class="badge bg-dark">Ongoing</span>
-                    {%else%}
-                        <span class="badge bg-warning text-dark">{{item.trek.status}}</span>
-                    {% endif %}
-                </p>
-                <a href="{{url_for('staff_trek_details',trek_id=item.trek.Trek_id)}}" class="btn btn-dark btn-sm">Manage</a>
+                    <h5 class="card-title text-center pb-2 mb-3">{{ item.trek.Trek_name }}</h5>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Location : </span>
+                            <span>{{item.trek.location}}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Duration (in days) : </span>
+                            <span>{{item.trek.duration}}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Difficulty : </span>
+                            <span>{{item.trek.difficulty}}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Slots left : </span>
+                            <span>{{item.trek.remaining_slots}}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Trek status : </span>
+                            <span>
+                                {%if item.trek.status=='Open'%}
+                                    <span class="badge bg-success">Open</span>
+                                {%elif item.trek.status=='Closed'%}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {%elif item.trek.status=='Completed'%}
+                                    <span class="badge bg-primary">Completed</span>
+                                {%elif item.trek.status=='Ongoing'%}
+                                    <span class="badge bg-dark">Ongoing</span>
+                                {%else%}
+                                    <span class="badge bg-warning text-dark">{{item.trek.status}}</span>
+                                {%endif%}
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Participants : </span>
+                            <span>{{item.count}}</span>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <a href="{{url_for('staff_trek_details',trek_id=item.trek.Trek_id)}}" class="btn btn-dark btn-sm">Manage</a>
+                    </div>
             </div>
         </div>
     </div>

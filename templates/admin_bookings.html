@@ -22,9 +22,9 @@
             <td>{{b.booking_date.strftime('%d %b %Y')}}</td>
             <td>
                 {% if b.Booking_status=='Booked' %}
-                    <span class="badge badge-primary">Booked</span>
+                    <span class="badge bg-primary">Booked</span>
                 {% elif b.Booking_status=='Cancelled'%}
-                    <span class="badge badge-danger">Cancelled</span>
+                    <span class="badge bg-danger">Cancelled</span>
                 {% endif %}
             </td>
             <td>{{b.Payment_status}}</td>

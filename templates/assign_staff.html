@@ -10,9 +10,9 @@
     {% endif %}
 </p>
 <form method="POST" style="max-width:400px;">
-    <label class="form-label">Select Guide</label>
+    <label class="form-label">Assign Guide</label>
     <select name ="staff_user_id" class="form-select mb-3">
-        <option value=""> Remove  </option>
+        <option value="" selected> Select a guide </option>
         {% for s in approved_staff %}
         <option value="{{ s.user_id}}"
             {% if trek.Leader_id==s.user_id %}selected{% endif %}>
