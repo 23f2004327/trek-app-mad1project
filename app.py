@@ -110,7 +110,7 @@ def add_trek():
             remaining_slots=int(request.form.get('slots')),
             Start_date=start_date,
             End_date=end_date,
-            status='Pending'
+            status=request.form.get('status','Pending')
         )
         db.session.add(new_trek)
         db.session.commit()

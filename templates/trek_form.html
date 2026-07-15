@@ -13,7 +13,7 @@
         <option value="Medium" {% if trek and trek.difficulty=='Medium'%}selected{%endif%}>Medium</option>
         <option value="Hard" {% if trek and trek.difficulty=='Hard'%}selected{%endif%}>Hard</option>
     </select>
-    <label class="form-label">Duration</label>
+    <label class="form-label">Duration (in days) : </label>
     <input type="number" name="duration" class="form-control mb-3" value="{{trek.duration if trek else ''}}" required>
     <label class="form-label">Available slots</label>
     <input type="number" name="slots" class="form-control mb-3" value="{{trek.remaining_slots if trek else ''}}" required>
@@ -21,15 +21,14 @@
     <input type="date" name="start_date" class="form-control mb-3" value="{{trek.Start_date if trek else '' }}">
     <label class="form-label">End date</label>
     <input type="date" name ="end_date" class="form-control mb-3" value="{{ trek.End_date if trek else ''}}">
-    {% if trek %}
     <label class="form-label">Status</label>
     <select name="status" class="form-select mb-3">
-        <option value="Pending"{% if trek.status=='Pending' %}selected{% endif %}>Pending</option>
-        <option value="Open" {% if trek.status=='Open' %}selected{%endif%}>Open</option>
-        <option value="Closed" {% if trek.status=='Closed' %}selected{%endif%}>Closed</option>
-        <option value="Completed" {% if trek.status=='Completed' %}selected{% endif %}>Completed</option>
+        <option value="Pending"{% if trek and trek.status=='Pending' or not trek %}selected{% endif %}>Pending</option>
+        <option value="Open" {% if trek and trek.status=='Open' %}selected{%endif%}>Open</option>
+        <option value="Closed" {% if trek and trek.status=='Closed' %}selected{%endif%}>Closed</option>
+        <option value="Ongoing"{%if trek and trek.status=='Ongoing'%}selected{%endif%}>Ongoing</option>
+        <option value="Completed" {% if trek and  trek.status=='Completed' %}selected{% endif %}>Completed</option>
     </select>
-    {%endif%}
     <button class="btn btn-dark" type="submit">
         {{ 'Update Trek' if trek else 'Save Trek'}}
     </button>

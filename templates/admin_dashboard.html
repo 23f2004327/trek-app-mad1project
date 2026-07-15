@@ -18,7 +18,7 @@
     <div class="col-md-3">
         <div class="card text-center p-3 border-warning">
             <h3>{{all_users|length}}</h3>
-            <p class="mb-0">Total users</p>
+            <p class="mb-0">Total members</p>
         </div>
     </div>
     <div class="col-md-3">
@@ -81,7 +81,7 @@
             <td>
                 {% if s.Status == 'Pending' %}
                     <a href="{{ url_for('approve_staff',staff_id=s.Staff_id)}}"class="btn btn-sm btn-success">Approve</a>
-                {%elif s.Status=='Approved%}
+                {%elif s.Status=='Approved'%}
                     <a href="{{url_for('blacklist_staff',staff_id=s.Staff_id)}}"class="btn btn-sm btn-danger">Blacklist</a>
                 {% endif %}
             </td>
